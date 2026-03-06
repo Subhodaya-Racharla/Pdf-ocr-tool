@@ -1,0 +1,1262 @@
+/* ============================================================================
+   DOCEXTRACT - Modern SaaS Document Upload Tool
+   Color Palette: Indigo Primary, Light Gray Background, White Cards
+   ============================================================================ */
+
+/* ============================================================================
+   CSS Variables & Color Scheme - Premium SaaS Design
+   ============================================================================ */
+:root {
+    /* Primary Colors - Premium Indigo */
+    --primary-indigo: #4f46e5;
+    --primary-indigo-dark: #4338ca;
+    --primary-indigo-darker: #3730a3;
+    --primary-indigo-light: #6366f1;
+    --primary-indigo-lighter: #e0e7ff;
+    --primary-indigo-faint: #f5f3ff;
+    
+    /* Secondary Colors - Accent */
+    --accent-purple: #7c3aed;
+    --accent-pink: #ec4899;
+    
+    /* Neutral Colors - Advanced Palette */
+    --white: #ffffff;
+    --gray-50: #fafafa;
+    --gray-100: #f3f4f6;
+    --gray-150: #ededf0;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-800: #1f2937;
+    
+    /* Status Colors */
+    --success: #10b981;
+    --success-light: #d1fae5;
+    --success-faint: #f0fdf4;
+    --error: #ef4444;
+    --error-light: #fee2e2;
+    --error-faint: #fef2f2;
+    --warning: #f59e0b;
+    
+    /* Advanced Shadow System */
+    --shadow-xs: 0 0px 0px rgba(0, 0, 0, 0);
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+    --shadow-glass: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+    
+    /* Border Radius - Modern Scales */
+    --radius-xs: 4px;
+    --radius-sm: 6px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --radius-2xl: 32px;
+    
+    /* Spacing Scale - Professional */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-10: 2.5rem;
+    --space-12: 3rem;
+    --space-16: 4rem;
+    --space-20: 5rem;
+    
+    /* Typography - Modern Scale */
+    --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-family-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    
+    --font-size-xs: 0.75rem;
+    --font-size-sm: 0.875rem;
+    --font-size-base: 1rem;
+    --font-size-lg: 1.125rem;
+    --font-size-xl: 1.25rem;
+    --font-size-2xl: 1.5rem;
+    --font-size-3xl: 1.875rem;
+    --font-size-4xl: 2.25rem;
+    
+    /* Font Weights */
+    --font-weight-400: 400;
+    --font-weight-500: 500;
+    --font-weight-600: 600;
+    --font-weight-700: 700;
+    
+    /* Line Heights */
+    --line-height-tight: 1.2;
+    --line-height-normal: 1.5;
+    --line-height-relaxed: 1.75;
+    
+    /* Transitions - Refined */
+    --transition-fast: 100ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-base: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-slow: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-slower: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================================================
+   Reset & Base Styles
+   ============================================================================ */
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-family);
+    background: linear-gradient(135deg, var(--gray-50) 0%, var(--white) 50%, var(--primary-indigo-faint) 100%);
+    color: var(--gray-700);
+    line-height: var(--line-height-normal);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-size: var(--font-size-base);
+}
+
+/* ============================================================================
+   Typography - Professional Hierarchy
+   ============================================================================ */
+h1, h2, h3, h4, h5, h6 {
+    font-weight: var(--font-weight-600);
+    color: var(--gray-800);
+    line-height: var(--line-height-tight);
+    letter-spacing: -0.01em;
+}
+
+h1 {
+    font-size: var(--font-size-4xl);
+    font-weight: var(--font-weight-700);
+    letter-spacing: -0.02em;
+}
+
+h2 {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-700);
+}
+
+h3 {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-600);
+}
+
+p {
+    color: var(--gray-600);
+    line-height: var(--line-height-relaxed);
+}
+
+a {
+    color: var(--primary-indigo);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+}
+
+a:hover {
+    color: var(--primary-indigo-dark);
+}
+
+/* ============================================================================
+   Container & Layout
+   ============================================================================ */
+.container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-8);
+}
+
+header {
+    text-align: center;
+    margin-bottom: var(--space-20);
+    animation: fadeInDown 600ms ease-out;
+}
+
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.header-content {
+    max-width: 650px;
+    margin: 0 auto;
+}
+
+.logo-section {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+    animation: fadeInDown 700ms ease-out 100ms backwards;
+}
+
+.logo-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    background: linear-gradient(135deg, var(--primary-indigo) 0%, var(--accent-purple) 100%);
+    border-radius: var(--radius-xl);
+    color: var(--white);
+    box-shadow: 0 12px 24px -6px rgba(79, 70, 229, 0.25);
+    flex-shrink: 0;
+    transition: all var(--transition-base);
+}
+
+.logo-icon:hover {
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 0 16px 32px -8px rgba(79, 70, 229, 0.35);
+}
+
+.logo-icon svg {
+    display: block;
+    width: 32px;
+    height: 32px;
+}
+
+.app-title {
+    font-size: var(--font-size-3xl);
+    font-weight: var(--font-weight-700);
+    background: linear-gradient(135deg, var(--primary-indigo) 0%, var(--accent-purple) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.02em;
+}
+
+.app-subtitle {
+    font-size: var(--font-size-lg);
+    color: var(--gray-500);
+    margin-top: var(--space-4);
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+    font-weight: 500;
+}
+
+/* ============================================================================
+   Main Content & Upload Card
+   ============================================================================ */
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-8);
+    max-width: 750px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.upload-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-xl);
+    padding: var(--space-12);
+    width: 100%;
+    transition: all var(--transition-slow);
+    animation: fadeInUp 600ms ease-out 200ms backwards;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.upload-card:hover {
+    box-shadow: var(--shadow-2xl);
+    transform: translateY(-2px);
+    border-color: rgba(79, 70, 229, 0.1);
+}
+
+/* ============================================================================
+   Drop Zone - Premium Interaction
+   ============================================================================ */
+.drop-zone {
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius-xl);
+    padding: var(--space-12);
+    text-align: center;
+    cursor: pointer;
+    transition: all var(--transition-slow);
+    background: linear-gradient(135deg, var(--white) 0%, var(--primary-indigo-faint) 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.drop-zone::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 30% 30%, rgba(79, 70, 229, 0.05) 0%, transparent 50%);
+    pointer-events: none;
+}
+
+.drop-zone:hover {
+    border-color: var(--primary-indigo-light);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(224, 231, 255, 0.8) 100%);
+    box-shadow: inset 0 0 0 1px rgba(79, 70, 229, 0.1);
+}
+
+.drop-zone.drag-over {
+    border-color: var(--primary-indigo);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(224, 231, 255, 0.9) 100%);
+    box-shadow: inset 0 0 0 2px rgba(79, 70, 229, 0.15), 0 0 0 4px rgba(79, 70, 229, 0.08);
+    transform: scale(1.01);
+}
+
+.drop-zone-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-6);
+    position: relative;
+    z-index: 1;
+}
+
+.upload-icon-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, var(--primary-indigo-lighter) 0%, var(--gray-100) 100%);
+    border-radius: var(--radius-lg);
+    color: var(--primary-indigo);
+    transition: all var(--transition-slow);
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.15);
+}
+
+.drop-zone:hover .upload-icon-wrapper {
+    transform: translateY(-6px) scale(1.08);
+    box-shadow: 0 12px 24px -4px rgba(79, 70, 229, 0.25);
+}
+
+.upload-icon-wrapper i,
+.upload-icon-wrapper svg {
+    width: 48px;
+    height: 48px;
+    stroke-width: 1.5;
+}
+
+.drop-title {
+    color: var(--gray-800);
+    font-size: var(--font-size-2xl);
+    margin: 0;
+    font-weight: var(--font-weight-700);
+}
+
+.drop-subtitle {
+    color: var(--gray-500);
+    font-size: var(--font-size-base);
+    margin: 0;
+}
+
+.upload-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-6);
+    background: linear-gradient(135deg, var(--primary-indigo) 0%, var(--accent-purple) 100%);
+    color: var(--white);
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-600);
+    cursor: pointer;
+    transition: all var(--transition-base);
+    box-shadow: 0 8px 16px -3px rgba(79, 70, 229, 0.25);
+    white-space: nowrap;
+}
+
+.upload-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -4px rgba(79, 70, 229, 0.35);
+}
+
+.upload-btn:active {
+    transform: translateY(0);
+}
+
+.upload-btn i,
+.upload-btn svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2;
+    flex-shrink: 0;
+}
+
+.file-types {
+    font-size: var(--font-size-sm);
+    color: var(--gray-400);
+    margin: 0;
+    font-weight: 500;
+}
+
+.hidden-input {
+    display: none;
+}
+
+/* ============================================================================
+   Files Section & File Items
+   ============================================================================ */
+.files-section {
+    margin-top: var(--space-8);
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--gray-200);
+    animation: fadeIn 400ms ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.files-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+    font-size: var(--font-size-lg);
+    color: var(--gray-800);
+    font-weight: var(--font-weight-600);
+}
+
+.files-title i,
+.results-title i {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    stroke-width: 1.5;
+}
+
+.files-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+/* ============================================================================
+   File Item - Premium Design
+   ============================================================================ */
+.file-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(245, 243, 255, 0.5) 100%);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    transition: all var(--transition-slow);
+    animation: slideIn 300ms ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.file-item:hover {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(224, 231, 255, 0.3) 100%);
+    border-color: var(--primary-indigo-light);
+    box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.1);
+    transform: translateY(-2px);
+}
+
+.file-icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, var(--primary-indigo-lighter) 0%, var(--gray-100) 100%);
+    border-radius: var(--radius-md);
+    color: var(--primary-indigo);
+    transition: all var(--transition-fast);
+}
+
+.file-item:hover .file-icon {
+    transform: scale(1.1) rotate(5deg);
+}
+
+.file-icon i,
+.file-icon svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.5;
+}
+
+.file-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.file-name {
+    font-weight: var(--font-weight-600);
+    color: var(--gray-800);
+    word-break: break-word;
+    font-size: var(--font-size-sm);
+    margin-bottom: var(--space-2);
+}
+
+.file-meta {
+    display: flex;
+    gap: var(--space-4);
+    font-size: var(--font-size-sm);
+    color: var(--gray-500);
+}
+
+.file-size {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-weight: 500;
+}
+
+.file-type {
+    display: inline-block;
+    padding: var(--space-1) var(--space-3);
+    background: linear-gradient(135deg, var(--primary-indigo-lighter) 0%, var(--primary-indigo-faint) 100%);
+    color: var(--primary-indigo-dark);
+    border-radius: var(--radius-sm);
+    font-size: 0.7rem;
+    font-weight: var(--font-weight-700);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+}
+
+/* Progress Bar */
+.file-progress {
+    width: 100%;
+    height: 2px;
+    background: var(--gray-200);
+    border-radius: 1px;
+    overflow: hidden;
+    margin-top: var(--space-3);
+}
+
+.progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary-indigo) 0%, var(--accent-purple) 100%);
+    width: 0%;
+    animation: progress 2s ease-in-out forwards;
+    border-radius: 2px;
+    box-shadow: 0 0 8px rgba(79, 70, 229, 0.3);
+}
+
+@keyframes progress {
+    0% {
+        width: 0%;
+    }
+    50% {
+        width: 70%;
+    }
+    100% {
+        width: 100%;
+    }
+}
+
+.file-remove {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-md);
+    color: var(--gray-400);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.file-remove:hover {
+    background: var(--error-faint);
+    color: var(--error);
+    transform: scale(1.1) rotate(-10deg);
+}
+
+.file-remove i,
+.file-remove svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 1.5;
+}
+
+/* ============================================================================
+   Action Buttons
+   ============================================================================ */
+.action-buttons {
+    display: flex;
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--gray-200);
+    animation: fadeIn 500ms ease-out;
+}
+
+/* ============================================================================
+   Buttons - Premium Styling
+   ============================================================================ */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-6);
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-600);
+    cursor: pointer;
+    transition: all var(--transition-base);
+    font-family: var(--font-family);
+    white-space: nowrap;
+    flex: 1;
+}
+
+.btn i,
+.btn svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    stroke-width: 2;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary-indigo) 0%, var(--accent-purple) 100%);
+    color: var(--white);
+    box-shadow: 0 8px 16px -3px rgba(79, 70, 229, 0.25);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -4px rgba(79, 70, 229, 0.35);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, var(--gray-100) 0%, var(--gray-50) 100%);
+    color: var(--gray-700);
+    border: 1px solid var(--gray-200);
+    box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.05);
+}
+
+.btn-secondary:hover {
+    background: linear-gradient(135deg, var(--gray-150) 0%, var(--gray-100) 100%);
+    border-color: var(--gray-300);
+    box-shadow: 0 4px 8px -2px rgba(0, 0, 0, 0.08);
+    transform: translateY(-2px);
+}
+
+.btn-outline {
+    background: transparent;
+    color: var(--primary-indigo);
+    border: 1.5px solid var(--primary-indigo-lighter);
+    width: 100%;
+    box-shadow: none;
+}
+
+.btn-outline:hover {
+    background: var(--primary-indigo-faint);
+    border-color: var(--primary-indigo-light);
+    box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.1);
+}
+
+/* ============================================================================
+   Results Card - Success State
+   ============================================================================ */
+.results-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--success-light);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-xl);
+    padding: var(--space-12);
+    width: 100%;
+    animation: slideUp 500ms ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.results-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    margin-bottom: var(--space-8);
+    padding-bottom: var(--space-8);
+    border-bottom: 2px solid var(--success-light);
+}
+
+.results-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--gray-800);
+    margin: 0;
+    font-weight: var(--font-weight-700);
+}
+
+.results-title i {
+    width: 24px;
+    height: 24px;
+    color: var(--success);
+    flex-shrink: 0;
+    stroke-width: 1.5;
+}
+
+.results-content {
+    margin-bottom: var(--space-8);
+    padding: var(--space-6);
+    background: var(--success-faint);
+    border-left: 4px solid var(--success);
+    border-radius: var(--radius-md);
+    color: var(--gray-700);
+}
+
+/* ============================================================================
+   Export Section - File Download Options
+   ============================================================================ */
+.export-section {
+    margin-bottom: var(--space-8);
+    padding: var(--space-6);
+    background: linear-gradient(135deg, rgba(79, 70, 229, 0.03) 0%, rgba(124, 58, 237, 0.03) 100%);
+    border: 1px solid var(--primary-indigo-lighter);
+    border-radius: var(--radius-lg);
+    animation: fadeIn 400ms ease-out 200ms backwards;
+}
+
+.export-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-4) 0;
+    font-size: var(--font-size-lg);
+    color: var(--gray-800);
+    font-weight: var(--font-weight-600);
+}
+
+.export-title i {
+    width: 20px;
+    height: 20px;
+    color: var(--primary-indigo);
+    flex-shrink: 0;
+    stroke-width: 1.5;
+}
+
+.export-buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: var(--space-3);
+}
+
+/* ============================================================================
+   Export Buttons - Individual Format Options
+   ============================================================================ */
+.export-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    color: var(--gray-700);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-600);
+    cursor: pointer;
+    transition: all var(--transition-slow);
+}
+
+.export-btn i,
+.export-btn svg {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    stroke-width: 1.5;
+}
+
+.export-btn:hover {
+    border-color: var(--primary-indigo);
+    background: var(--primary-indigo-faint);
+    color: var(--primary-indigo);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 16px -2px rgba(79, 70, 229, 0.15);
+}
+
+.export-btn:active {
+    transform: translateY(-1px);
+}
+
+.export-csv {
+    --export-color: #10b981;
+}
+
+.export-csv:hover {
+    border-color: #10b981;
+    background: #f0fdf4;
+    color: #10b981;
+}
+
+.export-csv:hover i {
+    color: #10b981;
+}
+
+.export-json {
+    --export-color: #f59e0b;
+}
+
+.export-json:hover {
+    border-color: #f59e0b;
+    background: #fffbeb;
+    color: #f59e0b;
+}
+
+.export-json:hover i {
+    color: #f59e0b;
+}
+
+.export-txt {
+    --export-color: #06b6d4;
+}
+
+.export-txt:hover {
+    border-color: #06b6d4;
+    background: #f0f9fa;
+    color: #06b6d4;
+}
+
+.export-txt:hover i {
+    color: #06b6d4;
+}
+
+.export-pdf {
+    --export-color: #ef4444;
+}
+
+.export-pdf:hover {
+    border-color: #ef4444;
+    background: #fef2f2;
+    color: #ef4444;
+}
+
+.export-pdf:hover i {
+    color: #ef4444;
+}
+
+/* ============================================================================
+   Error Message - Notification Toast
+   ============================================================================ */
+.error-message {
+    position: fixed;
+    top: var(--space-8);
+    right: var(--space-8);
+    z-index: 1000;
+    animation: slideInRight 300ms ease-out;
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(400px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.error-content {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-6);
+    background: var(--error-faint);
+    border: 1px solid var(--error-light);
+    border-radius: var(--radius-lg);
+    color: var(--error);
+    box-shadow: 0 12px 28px -6px rgba(239, 68, 68, 0.2);
+    max-width: 420px;
+    backdrop-filter: blur(8px);
+}
+
+.error-content i,
+.error-content svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    stroke-width: 1.5;
+}
+
+.error-close {
+    flex-shrink: 0;
+    background: transparent;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    padding: var(--space-1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity var(--transition-fast);
+    margin-left: auto;
+}
+
+.error-close:hover {
+    opacity: 0.6;
+}
+
+.error-close i,
+.error-close svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 1.5;
+}
+
+/* ============================================================================
+   Footer - Professional Branding
+   ============================================================================ */
+.footer {
+    text-align: center;
+    margin-top: var(--space-16);
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--gray-200);
+    color: var(--gray-500);
+    font-size: var(--font-size-sm);
+    animation: fadeIn 600ms ease-out 300ms backwards;
+}
+
+.footer-links {
+    margin-top: var(--space-4);
+    display: flex;
+    justify-content: center;
+    gap: var(--space-4);
+    align-items: center;
+}
+
+.footer-links a {
+    color: var(--gray-500);
+    font-weight: 500;
+    transition: all var(--transition-fast);
+}
+
+.footer-links a:hover {
+    color: var(--primary-indigo);
+}
+
+.separator {
+    color: var(--gray-400);
+}
+
+/* ============================================================================
+   Scrollbar - Modern Styling
+   ============================================================================ */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--gray-100);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--gray-400);
+    border-radius: 8px;
+    transition: all var(--transition-fast);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--gray-500);
+    border-radius: 10px;
+}
+
+/* ============================================================================
+   Responsive Design - Tablet (768px)
+   ============================================================================ */
+@media (max-width: 768px) {
+    :root {
+        --font-size-3xl: 1.75rem;
+        --font-size-2xl: 1.375rem;
+    }
+
+    .container {
+        padding: var(--space-6);
+    }
+
+    header {
+        margin-bottom: var(--space-12);
+    }
+
+    .logo-icon {
+        width: 48px;
+        height: 48px;
+    }
+
+    .upload-card {
+        padding: var(--space-8);
+    }
+
+    .drop-zone {
+        padding: var(--space-8);
+    }
+
+    .upload-icon-wrapper {
+        width: 80px;
+        height: 80px;
+    }
+
+    .upload-icon-wrapper i,
+    .upload-icon-wrapper svg {
+        width: 36px;
+        height: 36px;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+    }
+
+    .btn {
+        width: 100%;
+    }
+
+    .error-message {
+        left: var(--space-6);
+        right: var(--space-6);
+    }
+
+    .file-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-2);
+    }
+}
+
+/* ============================================================================
+   Responsive Design - Mobile (480px)
+   ============================================================================ */
+@media (max-width: 480px) {
+    :root {
+        --font-size-3xl: 1.5rem;
+        --font-size-2xl: 1.25rem;
+        --font-size-lg: 1rem;
+    }
+
+    .container {
+        padding: var(--space-4);
+    }
+
+    header {
+        margin-bottom: var(--space-8);
+    }
+
+    .logo-section {
+        gap: var(--space-2);
+        margin-bottom: var(--space-4);
+    }
+
+    .logo-icon {
+        width: 44px;
+        height: 44px;
+    }
+
+    .logo-icon svg {
+        width: 28px;
+        height: 28px;
+    }
+
+    .app-subtitle {
+        font-size: var(--font-size-sm);
+    }
+
+    .upload-card {
+        padding: var(--space-6);
+    }
+
+    .drop-zone {
+        padding: var(--space-6);
+    }
+
+    .upload-icon-wrapper {
+        width: 64px;
+        height: 64px;
+    }
+
+    .upload-icon-wrapper i,
+    .upload-icon-wrapper svg {
+        width: 32px;
+        height: 32px;
+    }
+
+    .drop-title {
+        font-size: var(--font-size-lg);
+    }
+
+    .upload-btn {
+        width: 100%;
+        padding: var(--space-2) var(--space-4);
+    }
+
+    .file-item {
+        padding: var(--space-3);
+        gap: var(--space-3);
+    }
+
+    .file-icon {
+        width: 38px;
+        height: 38px;
+    }
+
+    .file-name {
+        font-size: 0.8125rem;
+    }
+
+    .file-meta {
+        flex-direction: column;
+        gap: var(--space-2);
+    }
+
+    .main-content {
+        gap: var(--space-4);
+    }
+
+    .error-message {
+        bottom: var(--space-4);
+        top: auto;
+        right: var(--space-4);
+        left: var(--space-4);
+    }
+
+    .error-content {
+        padding: var(--space-3) var(--space-4);
+        font-size: var(--font-size-sm);
+    }
+
+    .action-buttons {
+        gap: var(--space-3);
+    }
+
+    .footer {
+        margin-top: var(--space-8);
+        padding-top: var(--space-6);
+    }
+
+    .footer-links {
+        gap: var(--space-3);
+    }
+
+    .export-buttons {
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--space-2);
+    }
+
+    .export-btn {
+        padding: var(--space-3);
+        font-size: 0.75rem;
+    }
+
+    .export-btn i,
+    .export-btn svg {
+        width: 20px;
+        height: 20px;
+    }
+}
+
+/* ============================================================================
+   Loading State - Subtle Animation
+   ============================================================================ */
+.loading {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.6;
+    }
+}
+
+/* ============================================================================
+   Selection - Refined
+   ============================================================================ */
+::selection {
+    background: var(--primary-indigo-lighter);
+    color: var(--primary-indigo-dark);
+}
+
+::-moz-selection {
+    background: var(--primary-indigo-lighter);
+    color: var(--primary-indigo-dark);
+}
+
+/* ============================================================================
+   Focus Styles - Accessibility
+   ============================================================================ */
+:focus-visible {
+    outline: 2px solid var(--primary-indigo);
+    outline-offset: 2px;
+}
+
+button:focus-visible {
+    outline: 2px solid var(--primary-indigo);
+    outline-offset: 2px;
+}

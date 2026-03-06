@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocExtract - AI-Powered Document OCR</title>
+    
+    <!-- Google Fonts for modern typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest"></script>
+    
+    <!-- jsPDF CDN for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Main Container -->
+    <div class="container">
+        
+        <!-- Header Section -->
+        <header class="header">
+            <div class="header-content">
+                <!-- Logo and Title -->
+                <div class="logo-section">
+                    <div class="logo-icon">
+                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                            <rect x="4" y="4" width="24" height="24" rx="4" fill="url(#gradient)" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M10 16h12M10 20h8" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+                            <defs>
+                                <linearGradient id="gradient" x1="0" y1="0" x2="32" y2="32">
+                                    <stop offset="0%" stop-color="#4f46e5"/>
+                                    <stop offset="100%" stop-color="#7c3aed"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <h1 class="app-title">DocExtract</h1>
+                </div>
+                
+                <p class="app-subtitle">Upload documents to extract and organize data efficiently</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            
+            <!-- Upload Area Card -->
+            <div class="upload-card">
+                
+                <!-- Drag and Drop Zone -->
+                <div class="drop-zone" id="dropZone">
+                    <div class="drop-zone-content">
+                        <!-- Upload Icon -->
+                        <div class="upload-icon-wrapper">
+                            <i data-lucide="cloud-upload"></i>
+                        </div>
+                        
+                        <!-- Upload Instructions -->
+                        <h2 class="drop-title">Upload your documents</h2>
+                        <p class="drop-subtitle">Drag and drop your files here or click to browse</p>
+                        
+                        <!-- File Input (Hidden) -->
+                        <input 
+                            type="file" 
+                            id="fileInput" 
+                            multiple 
+                            accept=".pdf,.png,.jpg,.jpeg"
+                            class="hidden-input"
+                        >
+                        
+                        <!-- Upload Button -->
+                        <button class="upload-btn" id="uploadBtn">
+                            <i data-lucide="plus"></i>
+                            <span>Select Files</span>
+                        </button>
+                        
+                        <!-- File Type Info -->
+                        <p class="file-types">Supported: PDF, PNG, JPG, JPEG</p>
+                    </div>
+                </div>
+                
+                <!-- Files List -->
+                <div class="files-section" id="filesSection" style="display: none;">
+                    <h3 class="files-title">
+                        <i data-lucide="file-text"></i>
+                        <span>Uploaded Files</span>
+                    </h3>
+                    <div class="files-list" id="filesList"></div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="action-buttons" id="actionButtons" style="display: none;">
+                    <button class="btn btn-primary" id="processBtn">
+                        <i data-lucide="zap"></i>
+                        <span>Extract Data</span>
+                    </button>
+                    <button class="btn btn-secondary" id="clearBtn">
+                        <i data-lucide="trash-2"></i>
+                        <span>Clear All</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-card" id="resultsCard" style="display: none;">
+                <div class="results-header">
+                    <h3 class="results-title">
+                        <i data-lucide="check-circle"></i>
+                        <span>Extraction Complete</span>
+                    </h3>
+                </div>
+                <div class="results-content" id="resultsContent"></div>
+                
+                <!-- Export Options Section -->
+                <div class="export-section">
+                    <h4 class="export-title">
+                        <i data-lucide="download"></i>
+                        <span>Export Results</span>
+                    </h4>
+                    <div class="export-buttons">
+                        <button class="export-btn export-csv" id="exportCSV">
+                            <i data-lucide="file-spreadsheet"></i>
+                            <span>CSV</span>
+                        </button>
+                        <button class="export-btn export-json" id="exportJSON">
+                            <i data-lucide="braces"></i>
+                            <span>JSON</span>
+                        </button>
+                        <button class="export-btn export-txt" id="exportTXT">
+                            <i data-lucide="file-text"></i>
+                            <span>TXT</span>
+                        </button>
+                        <button class="export-btn export-pdf" id="exportPDF">
+                            <i data-lucide="file"></i>
+                            <span>PDF</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <button class="btn btn-outline" id="newUploadBtn">
+                    <i data-lucide="arrow-up"></i>
+                    <span>Upload More Files</span>
+                </button>
+            </div>
+
+            <!-- Error Message -->
+            <div class="error-message" id="errorMessage" style="display: none;">
+                <div class="error-content">
+                    <i data-lucide="alert-circle"></i>
+                    <span id="errorText"></span>
+                    <button class="error-close" id="errorClose">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>All files are processed securely and stored confidentially</p>
+            <div class="footer-links">
+                <a href="#privacy">Privacy</a>
+                <span class="separator">•</span>
+                <a href="#terms">Terms</a>
+                <span class="separator">•</span>
+                <a href="#contact">Support</a>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Custom JavaScript -->
+    <script src="script.js"></script>
+</body>
+</html>
