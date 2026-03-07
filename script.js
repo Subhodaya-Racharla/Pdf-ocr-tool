@@ -581,28 +581,44 @@ function exportToTXT() {
 }
 
 /**
- * Export data to PDF format — extracted text only
+ * Export data to PDF format — uses jsPDF text API directly (no html2canvas)
+ * This is more reliable for plain text than the HTML rendering approach.
  */
 function exportToPDF() {
     if (!appState.extractedData) return;
 
     const text = appState.extractedData.map(item => item.textContent).join('\n\n');
-    const element = document.createElement('div');
-    element.style.cssText = 'position:fixed;left:-9999px;top:0;padding:32px;width:700px;font-family:Arial,sans-serif;font-size:13px;color:#1e293b;line-height:1.8;background:#fff;';
-    element.innerHTML = `<p style="white-space: pre-wrap;">${text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>`;
-    document.body.appendChild(element);
 
-    const opt = {
-        margin: 15,
-        filename: `${getExportBaseName()}.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2 },
-        jsPDF: { orientation: 'portrait', unit: 'mm', format: 'a4' }
-    };
+    try {
+        // jsPDF loaded via dedicated CDN — available as window.jspdf.jsPDF
+        const JsPDF = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+        if (!JsPDF) throw new Error('jsPDF not loaded');
+        const doc = new JsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
-    html2pdf().set(opt).from(element).save().then(() => {
-        document.body.removeChild(element);
-    });
+        const margin = 15;
+        const maxWidth = doc.internal.pageSize.getWidth() - margin * 2;
+        const pageHeight = doc.internal.pageSize.getHeight() - margin * 2;
+        const lineHeight = 7;
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(12);
+
+        const lines = doc.splitTextToSize(text, maxWidth);
+        let y = margin;
+
+        lines.forEach(line => {
+            if (y + lineHeight > pageHeight) {
+                doc.addPage();
+                y = margin;
+            }
+            doc.text(line, margin, y);
+            y += lineHeight;
+        });
+
+        doc.save(`${getExportBaseName()}.pdf`);
+    } catch (e) {
+        showError('PDF export failed. Please try TXT or CSV instead.');
+    }
 }
 
 /**
