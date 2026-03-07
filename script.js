@@ -708,13 +708,14 @@ function removePDFNotice() {
 }
 
 /**
- * Resize an image File to a max dimension before OCR to speed up processing.
- * Phone photos at full resolution can be 4000px+ wide — shrinking to 1500px
- * cuts OCR time by ~60% with no meaningful loss in text accuracy.
+ * Preprocess image for OCR:
+ * 1. Resize to max 1500px to speed up processing
+ * 2. Convert to grayscale + boost contrast so text on colorful
+ *    backgrounds (red, blue, gradients) is clearly readable by Tesseract
  *
  * @param {File} file - Original image file
  * @param {number} maxSize - Max width or height in pixels
- * @returns {Promise<Blob>} Resized image blob (or original if already small)
+ * @returns {Promise<Blob>} Preprocessed image blob
  */
 function resizeImageForOCR(file, maxSize = 1500) {
     return new Promise((resolve) => {
@@ -725,18 +726,32 @@ function resizeImageForOCR(file, maxSize = 1500) {
             URL.revokeObjectURL(url);
             const { width, height } = img;
 
-            if (width <= maxSize && height <= maxSize) {
-                resolve(file);
-                return;
-            }
+            const scale = (width > maxSize || height > maxSize)
+                ? maxSize / Math.max(width, height)
+                : 1;
 
-            const scale = maxSize / Math.max(width, height);
             const canvas = document.createElement('canvas');
             canvas.width  = Math.round(width  * scale);
             canvas.height = Math.round(height * scale);
 
-            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-            canvas.toBlob((blob) => resolve(blob), file.type || 'image/jpeg', 0.92);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+            // Convert to grayscale + boost contrast via pixel manipulation
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+            const contrast = 1.6; // 1 = no change, higher = more contrast
+
+            for (let i = 0; i < data.length; i += 4) {
+                // Grayscale using luminance formula
+                const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+                // Stretch values away from mid-point (128) to boost contrast
+                const adjusted = Math.min(255, Math.max(0, (gray - 128) * contrast + 128));
+                data[i] = data[i + 1] = data[i + 2] = adjusted;
+            }
+
+            ctx.putImageData(imageData, 0, 0);
+            canvas.toBlob((blob) => resolve(blob), 'image/png');
         };
 
         img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
