@@ -638,115 +638,57 @@ function extractEntities(cleanText) {
     return entities;
 }
 
-/**
- * Export structured key-value data as CSV (Field, Value columns)
- */
 function exportToCSV() {
     if (!appState.extractedData) return;
-    const fields = appState.extractedData[0].extractedFields;
-    const rows = Object.entries(fields)
-        .map(([k, v]) => `"${k.replace(/"/g, '""')}","${String(v).replace(/"/g, '""')}"`)
-        .join('\n');
-    const csv = `"Field","Value"\n${rows}`;
-    downloadFile(csv, `${getExportBaseName()}.csv`, 'text/csv');
+    const text = appState.extractedData[0].textContent;
+    downloadFile(text, `${getExportBaseName()}.csv`, 'text/csv');
 }
 
-/**
- * Export structured key-value data as JSON object
- */
 function exportToJSON() {
     if (!appState.extractedData) return;
-    const fields = appState.extractedData[0].extractedFields;
-    const json = JSON.stringify(fields, null, 2);
-    downloadFile(json, `${getExportBaseName()}.json`, 'application/json');
+    const text = appState.extractedData[0].textContent;
+    downloadFile(JSON.stringify({ text }, null, 2), `${getExportBaseName()}.json`, 'application/json');
 }
 
-/**
- * Export structured key-value data as formatted plain text
- */
 function exportToTXT() {
     if (!appState.extractedData) return;
-    const fields = appState.extractedData[0].extractedFields;
-    const txt = Object.entries(fields)
-        .map(([k, v]) => `${k}: ${v}`)
-        .join('\n');
-    downloadFile(txt, `${getExportBaseName()}.txt`, 'text/plain');
+    const text = appState.extractedData[0].textContent;
+    downloadFile(text, `${getExportBaseName()}.txt`, 'text/plain');
 }
 
-/**
- * Export structured key-value data as a formatted PDF table.
- * Uses jsPDF text API directly — no html2canvas needed.
- */
 function exportToPDF() {
     if (!appState.extractedData) return;
-
-    const fields = appState.extractedData[0].extractedFields;
-    const entries = Object.entries(fields);
+    const text = appState.extractedData[0].textContent;
 
     try {
         const JsPDF = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
         if (!JsPDF) throw new Error('jsPDF not loaded');
 
         const doc = new JsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-        const pageW = doc.internal.pageSize.getWidth();
-        const pageH = doc.internal.pageSize.getHeight();
         const margin = 15;
-        const colField = margin;
-        const colValue = margin + 70;
-        const colEnd = pageW - margin;
-        const rowH = 9;
+        const maxWidth = doc.internal.pageSize.getWidth() - margin * 2;
+        const pageHeight = doc.internal.pageSize.getHeight() - margin;
+        const lineHeight = 7;
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(11);
+        doc.setTextColor(15, 23, 42);
+
+        const lines = doc.splitTextToSize(text, maxWidth);
         let y = margin;
 
-        // Title
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(14);
-        doc.setTextColor(79, 70, 229);
-        doc.text('Extracted Data', margin, y);
-        y += 10;
-
-        // Table header
-        doc.setFillColor(241, 245, 249);
-        doc.rect(margin, y, colEnd - margin, rowH, 'F');
-        doc.setFontSize(10);
-        doc.setTextColor(100, 116, 139);
-        doc.text('FIELD', colField + 2, y + 6);
-        doc.text('VALUE', colValue + 2, y + 6);
-        y += rowH;
-
-        // Table rows
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(10);
-
-        entries.forEach(([key, value], i) => {
-            if (y + rowH > pageH - margin) {
+        lines.forEach(line => {
+            if (y + lineHeight > pageHeight) {
                 doc.addPage();
                 y = margin;
             }
-            // Alternating row background
-            if (i % 2 === 0) {
-                doc.setFillColor(248, 250, 252);
-                doc.rect(margin, y, colEnd - margin, rowH, 'F');
-            }
-            // Border line
-            doc.setDrawColor(226, 232, 240);
-            doc.line(margin, y + rowH, colEnd, y + rowH);
-
-            doc.setTextColor(15, 23, 42);
-            doc.setFont('helvetica', 'bold');
-            const keyLines = doc.splitTextToSize(key, 65);
-            doc.text(keyLines[0], colField + 2, y + 6);
-
-            doc.setFont('helvetica', 'normal');
-            doc.setTextColor(71, 85, 105);
-            const valLines = doc.splitTextToSize(String(value), colEnd - colValue - 2);
-            doc.text(valLines[0], colValue + 2, y + 6);
-
-            y += rowH;
+            doc.text(line, margin, y);
+            y += lineHeight;
         });
 
         doc.save(`${getExportBaseName()}.pdf`);
     } catch (e) {
-        showError('PDF export failed. Please try TXT or CSV instead.');
+        showError('PDF export failed. Please try TXT instead.');
     }
 }
 
