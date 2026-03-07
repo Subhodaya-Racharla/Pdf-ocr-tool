@@ -527,92 +527,192 @@ function getExportBaseName() {
 }
 
 /**
- * Clean OCR output by removing garbage lines — lines that are mostly
- * special characters or too short to be meaningful text.
- * Tesseract misreads decorative graphics (images, badges, icons) as
- * random symbols; this filters them out.
+ * Clean raw OCR text:
+ * - Strip decorative/noise symbols
+ * - Remove lines with too few real characters
+ * - Normalize whitespace and blank lines
  *
- * @param {string} text - Raw OCR text
- * @returns {string} Cleaned text
+ * @param {string} text - Raw OCR text from Tesseract
+ * @returns {string} Cleaned readable text
  */
 function cleanOCRText(text) {
     return text
         .split('\n')
+        .map(line =>
+            line
+                // Remove common OCR noise symbols
+                .replace(/[«»©®™•|~\\^`<>{}[\]]/g, '')
+                // Collapse multiple spaces
+                .replace(/\s{2,}/g, ' ')
+                .trim()
+        )
         .filter(line => {
-            const trimmed = line.trim();
-            if (trimmed.length === 0) return false;
-            // Count real alphanumeric characters vs total characters
-            const alphaCount = (trimmed.match(/[a-zA-Z0-9]/g) || []).length;
-            // Keep line only if at least 40% of characters are alphanumeric
-            return alphaCount / trimmed.length >= 0.4;
+            if (line.length < 2) return false;
+            const alphaCount = (line.match(/[a-zA-Z0-9]/g) || []).length;
+            // Keep if at least 35% of chars are alphanumeric
+            return alphaCount / line.length >= 0.35;
         })
         .join('\n')
-        .replace(/\n{3,}/g, '\n\n') // collapse multiple blank lines
+        .replace(/\n{3,}/g, '\n\n')
         .trim();
 }
 
 /**
- * Export data to CSV format — extracted text only
+ * Extract key-value pairs from cleaned OCR text.
+ * Detects patterns like "Label: Value", standalone phone numbers,
+ * and standalone numeric values. Works dynamically for any document type.
+ *
+ * @param {string} cleanText - Cleaned OCR text
+ * @returns {Object} Key-value pairs e.g. { "Name": "Ravi Kumar", "Phone": "9876543210" }
+ */
+function extractKeyValuePairs(cleanText) {
+    const pairs = {};
+    const lines = cleanText.split('\n');
+
+    // Matches: "Label: Value" or "Label - Value" or "Label – Value"
+    const kvRegex = /^([A-Za-z][A-Za-z\s\/()]{1,35})[:\-–]\s*(.+)$/;
+
+    // Standalone phone number (7–15 digits, may have spaces/dashes)
+    const phoneRegex = /^[\d\s\-()+]{7,18}$/ ;
+
+    lines.forEach(line => {
+        const trimmed = line.trim();
+        if (!trimmed) return;
+
+        // Key-value pattern
+        const kvMatch = trimmed.match(kvRegex);
+        if (kvMatch) {
+            const key = kvMatch[1].trim();
+            const value = kvMatch[2].trim();
+            if (key && value) {
+                pairs[key] = value;
+                return;
+            }
+        }
+
+        // Standalone phone number
+        if (phoneRegex.test(trimmed) && trimmed.replace(/\D/g, '').length >= 7) {
+            if (!pairs['Phone']) {
+                pairs['Phone'] = trimmed.replace(/\s+/g, '');
+            }
+            return;
+        }
+    });
+
+    // If no key-value pairs detected, treat all lines as plain content
+    if (Object.keys(pairs).length === 0) {
+        lines.forEach((line, i) => {
+            if (line.trim()) pairs[`Line ${i + 1}`] = line.trim();
+        });
+    }
+
+    return pairs;
+}
+
+/**
+ * Export structured key-value data as CSV (Field, Value columns)
  */
 function exportToCSV() {
     if (!appState.extractedData) return;
-    const text = appState.extractedData.map(item => item.textContent).join('\n\n');
-    const csv = `"text"\n"${text.replace(/"/g, '""')}"`;
+    const fields = appState.extractedData[0].extractedFields;
+    const rows = Object.entries(fields)
+        .map(([k, v]) => `"${k.replace(/"/g, '""')}","${String(v).replace(/"/g, '""')}"`)
+        .join('\n');
+    const csv = `"Field","Value"\n${rows}`;
     downloadFile(csv, `${getExportBaseName()}.csv`, 'text/csv');
 }
 
 /**
- * Export data to JSON format — extracted text only
+ * Export structured key-value data as JSON object
  */
 function exportToJSON() {
     if (!appState.extractedData) return;
-    const text = appState.extractedData.map(item => item.textContent).join('\n\n');
-    const json = JSON.stringify({ text }, null, 2);
+    const fields = appState.extractedData[0].extractedFields;
+    const json = JSON.stringify(fields, null, 2);
     downloadFile(json, `${getExportBaseName()}.json`, 'application/json');
 }
 
 /**
- * Export data to TXT format — extracted text only
+ * Export structured key-value data as formatted plain text
  */
 function exportToTXT() {
     if (!appState.extractedData) return;
-    const text = appState.extractedData.map(item => item.textContent).join('\n\n');
-    downloadFile(text, `${getExportBaseName()}.txt`, 'text/plain');
+    const fields = appState.extractedData[0].extractedFields;
+    const txt = Object.entries(fields)
+        .map(([k, v]) => `${k}: ${v}`)
+        .join('\n');
+    downloadFile(txt, `${getExportBaseName()}.txt`, 'text/plain');
 }
 
 /**
- * Export data to PDF format — uses jsPDF text API directly (no html2canvas)
- * This is more reliable for plain text than the HTML rendering approach.
+ * Export structured key-value data as a formatted PDF table.
+ * Uses jsPDF text API directly — no html2canvas needed.
  */
 function exportToPDF() {
     if (!appState.extractedData) return;
 
-    const text = appState.extractedData.map(item => item.textContent).join('\n\n');
+    const fields = appState.extractedData[0].extractedFields;
+    const entries = Object.entries(fields);
 
     try {
-        // jsPDF loaded via dedicated CDN — available as window.jspdf.jsPDF
         const JsPDF = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
         if (!JsPDF) throw new Error('jsPDF not loaded');
+
         const doc = new JsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-
+        const pageW = doc.internal.pageSize.getWidth();
+        const pageH = doc.internal.pageSize.getHeight();
         const margin = 15;
-        const maxWidth = doc.internal.pageSize.getWidth() - margin * 2;
-        const pageHeight = doc.internal.pageSize.getHeight() - margin * 2;
-        const lineHeight = 7;
-
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(12);
-
-        const lines = doc.splitTextToSize(text, maxWidth);
+        const colField = margin;
+        const colValue = margin + 70;
+        const colEnd = pageW - margin;
+        const rowH = 9;
         let y = margin;
 
-        lines.forEach(line => {
-            if (y + lineHeight > pageHeight) {
+        // Title
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(14);
+        doc.setTextColor(79, 70, 229);
+        doc.text('Extracted Data', margin, y);
+        y += 10;
+
+        // Table header
+        doc.setFillColor(241, 245, 249);
+        doc.rect(margin, y, colEnd - margin, rowH, 'F');
+        doc.setFontSize(10);
+        doc.setTextColor(100, 116, 139);
+        doc.text('FIELD', colField + 2, y + 6);
+        doc.text('VALUE', colValue + 2, y + 6);
+        y += rowH;
+
+        // Table rows
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10);
+
+        entries.forEach(([key, value], i) => {
+            if (y + rowH > pageH - margin) {
                 doc.addPage();
                 y = margin;
             }
-            doc.text(line, margin, y);
-            y += lineHeight;
+            // Alternating row background
+            if (i % 2 === 0) {
+                doc.setFillColor(248, 250, 252);
+                doc.rect(margin, y, colEnd - margin, rowH, 'F');
+            }
+            // Border line
+            doc.setDrawColor(226, 232, 240);
+            doc.line(margin, y + rowH, colEnd, y + rowH);
+
+            doc.setTextColor(15, 23, 42);
+            doc.setFont('helvetica', 'bold');
+            const keyLines = doc.splitTextToSize(key, 65);
+            doc.text(keyLines[0], colField + 2, y + 6);
+
+            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(71, 85, 105);
+            const valLines = doc.splitTextToSize(String(value), colEnd - colValue - 2);
+            doc.text(valLines[0], colValue + 2, y + 6);
+
+            y += rowH;
         });
 
         doc.save(`${getExportBaseName()}.pdf`);
@@ -711,9 +811,9 @@ function hideOCRStatus() {
  */
 function showOCRResult(text) {
     hideOCRStatus();
-    const cleaned = cleanOCRText(text || '');
-    DOM.ocrTextarea.value = cleaned;
-    DOM.ocrCharCount.textContent = `${cleaned.length.toLocaleString()} characters`;
+    const display = text || '';
+    DOM.ocrTextarea.value = display;
+    DOM.ocrCharCount.textContent = `${display.length.toLocaleString()} characters`;
     DOM.ocrOutputCard.style.display = 'block';
     rerenderIcons();
 }
@@ -850,19 +950,19 @@ async function performOCR(imageFile) {
         const extracted = text.trim();
 
         if (!extracted) {
-            // Image was valid but contained no readable text
             showOCRResult('No readable text found in this image.\n\nThe image may be a photo without text, or the text quality may be too low for OCR to process.');
         } else {
-            showOCRResult(extracted);
+            const cleaned = cleanOCRText(extracted);
+            const structured = extractKeyValuePairs(cleaned);
 
-            // Update appState so export functions can use the real OCR data
             appState.extractedData = [{
                 fileName: imageFile.name,
                 pageNumber: 1,
-                textContent: extracted,
-                confidence: 95,
-                extractedFields: { 'Extracted Text': extracted }
+                textContent: cleaned,
+                extractedFields: structured
             }];
+
+            showOCRResult(cleaned);
         }
 
     } catch (error) {
