@@ -16,6 +16,9 @@
     <!-- jsPDF CDN for PDF generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <!-- Tesseract.js CDN for OCR (Module 2) -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     
     <!-- Custom CSS -->
     <link rel="stylesheet" href="style.css">
@@ -148,6 +151,33 @@
                     <i data-lucide="arrow-up"></i>
                     <span>Upload More Files</span>
                 </button>
+            </div>
+
+            <!-- OCR Status Card — shown while Tesseract.js is running -->
+            <div class="ocr-status-card" id="ocrStatusCard" style="display: none;">
+                <div class="ocr-spinner"></div>
+                <div class="ocr-status-info">
+                    <p class="ocr-status-text" id="ocrStatusText">Extracting text from document...</p>
+                    <p class="ocr-status-file" id="ocrStatusFile"></p>
+                </div>
+            </div>
+
+            <!-- OCR Output Card — shown after extraction completes -->
+            <div class="ocr-output-card" id="ocrOutputCard" style="display: none;">
+                <div class="ocr-output-header">
+                    <div class="ocr-output-title">
+                        <i data-lucide="scan-text"></i>
+                        <h3>Extracted Text</h3>
+                    </div>
+                    <button class="copy-btn" id="copyBtn" title="Copy to clipboard">
+                        <i data-lucide="copy"></i>
+                        <span>Copy</span>
+                    </button>
+                </div>
+                <textarea class="ocr-textarea" id="ocrTextarea" readonly placeholder="Extracted text will appear here..."></textarea>
+                <div class="ocr-output-footer">
+                    <span class="ocr-char-count" id="ocrCharCount">0 characters</span>
+                </div>
             </div>
 
             <!-- Error Message -->

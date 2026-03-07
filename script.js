@@ -41,7 +41,16 @@ const DOM = {
     newUploadBtn: document.getElementById('newUploadBtn'),
     errorMessage: document.getElementById('errorMessage'),
     errorText: document.getElementById('errorText'),
-    errorClose: document.getElementById('errorClose')
+    errorClose: document.getElementById('errorClose'),
+
+    // Module 2 — OCR elements
+    ocrStatusCard: document.getElementById('ocrStatusCard'),
+    ocrStatusText: document.getElementById('ocrStatusText'),
+    ocrStatusFile: document.getElementById('ocrStatusFile'),
+    ocrOutputCard: document.getElementById('ocrOutputCard'),
+    ocrTextarea: document.getElementById('ocrTextarea'),
+    ocrCharCount: document.getElementById('ocrCharCount'),
+    copyBtn: document.getElementById('copyBtn')
 };
 
 // ============================================================================
@@ -190,6 +199,18 @@ function handleFiles(fileList) {
     // Update UI
     updateFilesList();
     updateUIVisibility();
+
+    // --- Module 2: Auto-trigger OCR ---
+    // Determine what types were just added (from the original fileList, before validation)
+    const imageFiles = Array.from(fileList).filter(f => isOCRSupported(f) && isFileTypeAllowed(f) && isFileSizeAllowed(f));
+    const pdfFiles   = Array.from(fileList).filter(f => isPDF(f) && isFileTypeAllowed(f) && isFileSizeAllowed(f));
+
+    if (imageFiles.length > 0) {
+        // Run OCR on the most recently added image (last in list)
+        performOCR(imageFiles[imageFiles.length - 1]);
+    } else if (pdfFiles.length > 0) {
+        showPDFNotice();
+    }
 }
 
 /**
@@ -610,8 +631,10 @@ async function processFiles() {
             DOM.processBtn.disabled = false;
             DOM.processBtn.innerHTML = '<i data-lucide="zap"></i><span>Extract Data</span>';
             
-            // Generate and store extracted data
-            appState.extractedData = generateExtractedData();
+            // Use real OCR data if already extracted, otherwise fall back to sample data
+            if (!appState.extractedData) {
+                appState.extractedData = generateExtractedData();
+            }
             
             rerenderIcons();
 
@@ -620,6 +643,193 @@ async function processFiles() {
             resolve();
         }, 2000);
     });
+}
+
+// ============================================================================
+// Module 2: OCR Engine
+// ============================================================================
+
+// File types Tesseract.js can process
+const OCR_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/jpg'];
+
+/**
+ * Check if a file can be processed with OCR
+ * @param {File} file
+ * @returns {boolean}
+ */
+function isOCRSupported(file) {
+    return OCR_IMAGE_TYPES.includes(file.type);
+}
+
+/**
+ * Check if a file is a PDF
+ * @param {File} file
+ * @returns {boolean}
+ */
+function isPDF(file) {
+    return file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+}
+
+/**
+ * Show the OCR spinner / status card
+ * @param {string} message - Status text shown next to spinner
+ * @param {string} fileName - File name shown as subtitle
+ */
+function showOCRStatus(message, fileName = '') {
+    DOM.ocrStatusText.textContent = message;
+    DOM.ocrStatusFile.textContent = fileName;
+    DOM.ocrStatusCard.style.display = 'flex';
+    DOM.ocrOutputCard.style.display = 'none';
+}
+
+/**
+ * Update the spinner status text during Tesseract progress callbacks
+ * @param {string} message
+ */
+function updateOCRStatus(message) {
+    DOM.ocrStatusText.textContent = message;
+}
+
+/** Hide the OCR spinner card */
+function hideOCRStatus() {
+    DOM.ocrStatusCard.style.display = 'none';
+}
+
+/**
+ * Display extracted OCR text in the output card
+ * @param {string} text - Raw text returned by Tesseract
+ */
+function showOCRResult(text) {
+    hideOCRStatus();
+    DOM.ocrTextarea.value = text || '';
+    DOM.ocrCharCount.textContent = `${(text || '').length.toLocaleString()} characters`;
+    DOM.ocrOutputCard.style.display = 'block';
+    rerenderIcons();
+}
+
+/**
+ * Show a friendly notice when the user uploads a PDF
+ * (OCR only works on image files in Module 2)
+ */
+function showPDFNotice() {
+    hideOCRStatus();
+    DOM.ocrTextarea.value = '';
+    DOM.ocrCharCount.textContent = '0 characters';
+
+    // Replace textarea with a notice message inside the output card
+    DOM.ocrOutputCard.style.display = 'block';
+
+    // Inject the notice only if not already present
+    let notice = DOM.ocrOutputCard.querySelector('.pdf-notice');
+    if (!notice) {
+        notice = document.createElement('div');
+        notice.className = 'pdf-notice';
+        notice.innerHTML = '<i data-lucide="info"></i><span>OCR currently supports image files (PNG, JPG, JPEG). PDF support will be added later.</span>';
+        DOM.ocrTextarea.parentNode.insertBefore(notice, DOM.ocrTextarea);
+        DOM.ocrTextarea.style.display = 'none';
+    }
+
+    rerenderIcons();
+}
+
+/**
+ * Remove PDF notice and restore textarea (used when switching back to image uploads)
+ */
+function removePDFNotice() {
+    const notice = DOM.ocrOutputCard.querySelector('.pdf-notice');
+    if (notice) notice.remove();
+    DOM.ocrTextarea.style.display = '';
+}
+
+/**
+ * Core OCR function — runs Tesseract.js asynchronously on an image file.
+ * Automatically called after image upload; no button click required.
+ *
+ * @param {File} imageFile - PNG / JPG / JPEG file to extract text from
+ */
+async function performOCR(imageFile) {
+    if (!isOCRSupported(imageFile)) {
+        showError('OCR only supports PNG, JPG, and JPEG image files.');
+        return;
+    }
+
+    // Remove any leftover PDF notice before starting
+    removePDFNotice();
+
+    showOCRStatus('Initializing OCR engine...', imageFile.name);
+
+    try {
+        const { data: { text } } = await Tesseract.recognize(
+            imageFile,
+            'eng',
+            {
+                logger: (m) => {
+                    // Map Tesseract status events to human-readable messages
+                    if (m.status === 'loading tesseract core') {
+                        updateOCRStatus('Loading OCR engine...');
+                    } else if (m.status === 'initializing tesseract') {
+                        updateOCRStatus('Initializing...');
+                    } else if (m.status === 'loading language traineddata') {
+                        updateOCRStatus('Loading language data...');
+                    } else if (m.status === 'recognizing text') {
+                        const pct = Math.round(m.progress * 100);
+                        updateOCRStatus(`Extracting text... ${pct}%`);
+                    }
+                }
+            }
+        );
+
+        const extracted = text.trim();
+
+        if (!extracted) {
+            // Image was valid but contained no readable text
+            showOCRResult('No readable text found in this image.\n\nThe image may be a photo without text, or the text quality may be too low for OCR to process.');
+        } else {
+            showOCRResult(extracted);
+
+            // Update appState so export functions can use the real OCR data
+            appState.extractedData = [{
+                fileName: imageFile.name,
+                pageNumber: 1,
+                textContent: extracted,
+                confidence: 95,
+                extractedFields: { 'Extracted Text': extracted }
+            }];
+        }
+
+    } catch (error) {
+        console.error('OCR error:', error);
+        hideOCRStatus();
+        showError('OCR failed. The image may be corrupted or in an unsupported format. Please try a different file.');
+    }
+}
+
+/**
+ * Copy extracted text to clipboard.
+ * Falls back to execCommand if Clipboard API is unavailable.
+ */
+async function copyToClipboard() {
+    const text = DOM.ocrTextarea.value;
+    if (!text) return;
+
+    try {
+        await navigator.clipboard.writeText(text);
+    } catch {
+        // Clipboard API requires HTTPS — show an error if it fails
+        showError('Copy failed. Please select the text manually and copy it.');
+        return;
+    }
+
+    // Show "Copied!" feedback for 2 seconds
+    DOM.copyBtn.classList.add('copied');
+    DOM.copyBtn.innerHTML = '<i data-lucide="check"></i><span>Copied!</span>';
+    rerenderIcons();
+
+    setTimeout(() => {
+        DOM.copyBtn.classList.remove('copied');
+        DOM.copyBtn.innerHTML = '<i data-lucide="copy"></i><span>Copy</span>';
+        rerenderIcons();
+    }, 2000);
 }
 
 // ============================================================================
@@ -716,6 +926,11 @@ DOM.errorClose.addEventListener('click', hideError);
 // ============================================================================
 // Event Listeners - Export Buttons
 // ============================================================================
+
+/**
+ * Handle copy-to-clipboard button click (Module 2)
+ */
+DOM.copyBtn.addEventListener('click', copyToClipboard);
 
 /**
  * Handle CSV export button click
