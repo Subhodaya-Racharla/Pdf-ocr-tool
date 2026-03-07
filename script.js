@@ -8,17 +8,16 @@
 // ============================================================================
 
 const CONFIG = {
-    ALLOWED_TYPES: ['application/pdf', 'image/png', 'image/jpeg'],
-    ALLOWED_EXTENSIONS: ['pdf', 'png', 'jpg', 'jpeg'],
-    MAX_FILE_SIZE: 10 * 1024 * 1024, // 10MB
+    ALLOWED_EXTENSIONS: ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'txt', 'csv', 'docx'],
+    MAX_FILE_SIZE: 25 * 1024 * 1024, // 25MB
     FILE_ICONS: {
-        'application/pdf': 'file-pdf',
-        'image/png': 'image',
-        'image/jpeg': 'image'
+        'pdf':  'file-pdf',
+        'png':  'image', 'jpg': 'image', 'jpeg': 'image', 'webp': 'image', 'bmp': 'image', 'gif': 'image',
+        'txt':  'file-text', 'csv': 'file-spreadsheet', 'docx': 'file-text'
     },
     MESSAGES: {
-        INVALID_TYPE: 'File type not supported. Please upload PDF, PNG, JPG, or JPEG files only.',
-        INVALID_SIZE: 'File is too large. Maximum file size is 10MB.',
+        INVALID_TYPE: 'Unsupported file type. Supported: PDF, Images (PNG/JPG/WEBP/BMP/GIF), TXT, CSV, DOCX.',
+        INVALID_SIZE: 'File is too large. Maximum file size is 25MB.',
         PROCESSING: 'Extracting data from your documents...'
     }
 };
@@ -141,15 +140,8 @@ function formatFileSize(bytes) {
  * @returns {string} Icon name for Lucide
  */
 function getFileIcon(file) {
-    const extension = file.name.split('.').pop().toLowerCase();
-    
-    if (extension === 'pdf') {
-        return 'file-pdf';
-    } else if (['png', 'jpg', 'jpeg'].includes(extension)) {
-        return 'image';
-    }
-    
-    return 'file';
+    const ext = file.name.split('.').pop().toLowerCase();
+    return CONFIG.FILE_ICONS[ext] || 'file';
 }
 
 /**
@@ -200,22 +192,10 @@ function handleFiles(fileList) {
     updateFilesList();
     updateUIVisibility();
 
-    // --- Module 2: Auto-trigger OCR ---
-    // Determine what types were just added (from the original fileList, before validation)
-    const imageFiles = Array.from(fileList).filter(f => isOCRSupported(f) && isFileTypeAllowed(f) && isFileSizeAllowed(f));
-    const pdfFiles   = Array.from(fileList).filter(f => isPDF(f) && isFileTypeAllowed(f) && isFileSizeAllowed(f));
-
-    if (imageFiles.length > 0) {
-        // Clear previous OCR output before starting new extraction
-        DOM.ocrOutputCard.style.display = 'none';
-        DOM.ocrTextarea.value = '';
-        DOM.ocrCharCount.textContent = '0 characters';
-        removePDFNotice();
-        appState.extractedData = null;
-        // Run OCR on the most recently added image (last in list)
-        performOCR(imageFiles[imageFiles.length - 1]);
-    } else if (pdfFiles.length > 0) {
-        showPDFNotice();
+    // Auto-trigger extraction on the most recently added valid file
+    const validFiles = Array.from(fileList).filter(f => isFileTypeAllowed(f) && isFileSizeAllowed(f));
+    if (validFiles.length > 0) {
+        processFile(validFiles[validFiles.length - 1]);
     }
 }
 
@@ -805,28 +785,151 @@ async function processFiles() {
 }
 
 // ============================================================================
-// Module 2: OCR Engine
+// Module 2: Extraction Engine
 // ============================================================================
 
-// File types Tesseract.js can process
-const OCR_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/jpg'];
+// Set PDF.js worker
+if (typeof pdfjsLib !== 'undefined') {
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
 
-/**
- * Check if a file can be processed with OCR
- * @param {File} file
- * @returns {boolean}
- */
+// Image types Tesseract.js can process
+const OCR_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/bmp', 'image/gif'];
+
 function isOCRSupported(file) {
-    return OCR_IMAGE_TYPES.includes(file.type);
+    const ext = file.name.split('.').pop().toLowerCase();
+    return OCR_IMAGE_TYPES.includes(file.type) || ['png','jpg','jpeg','webp','bmp','gif'].includes(ext);
+}
+
+function isPDF(file) {
+    return file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+}
+
+function isDocx(file) {
+    return file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        || file.name.toLowerCase().endsWith('.docx');
+}
+
+function isTextFile(file) {
+    const ext = file.name.split('.').pop().toLowerCase();
+    return file.type === 'text/plain' || file.type === 'text/csv' || ext === 'txt' || ext === 'csv';
 }
 
 /**
- * Check if a file is a PDF
- * @param {File} file
- * @returns {boolean}
+ * Extract text from a PDF using PDF.js.
+ * First tries direct text extraction (works for text-based PDFs).
+ * Falls back to rendering pages as images + Tesseract OCR (for scanned PDFs).
  */
-function isPDF(file) {
-    return file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+async function extractFromPDF(file) {
+    showOCRStatus('Reading PDF...', file.name);
+    const arrayBuffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+
+    let fullText = '';
+    for (let i = 1; i <= pdf.numPages; i++) {
+        updateOCRStatus(`Reading page ${i} of ${pdf.numPages}...`);
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        fullText += content.items.map(item => item.str).join(' ') + '\n';
+    }
+
+    if (fullText.trim()) return fullText.trim();
+
+    // Scanned PDF fallback — render pages to canvas and OCR
+    updateOCRStatus('Scanned PDF detected, running OCR...');
+    let ocrText = '';
+    const limit = Math.min(pdf.numPages, 5);
+    for (let i = 1; i <= limit; i++) {
+        updateOCRStatus(`OCR on page ${i} of ${limit}...`);
+        const page = await pdf.getPage(i);
+        const viewport = page.getViewport({ scale: 2 });
+        const canvas = document.createElement('canvas');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        const processed = await resizeImageForOCR(blob);
+        const { data: { text } } = await Tesseract.recognize(processed, 'eng');
+        ocrText += text + '\n';
+    }
+    return ocrText.trim();
+}
+
+/**
+ * Extract text from a DOCX file using Mammoth.js.
+ */
+async function extractFromDOCX(file) {
+    showOCRStatus('Reading document...', file.name);
+    const arrayBuffer = await file.arrayBuffer();
+    const result = await mammoth.extractRawText({ arrayBuffer });
+    return result.value;
+}
+
+/**
+ * Extract text from a plain TXT or CSV file using FileReader.
+ */
+function extractFromText(file) {
+    showOCRStatus('Reading file...', file.name);
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => resolve(e.target.result);
+        reader.onerror = () => reject(new Error('Failed to read file'));
+        reader.readAsText(file);
+    });
+}
+
+/**
+ * Unified entry point — routes any uploaded file to the correct extractor,
+ * then cleans, structures, and displays the result.
+ */
+async function processFile(file) {
+    DOM.ocrOutputCard.style.display = 'none';
+    DOM.ocrTextarea.value = '';
+    DOM.ocrCharCount.textContent = '0 characters';
+    removePDFNotice();
+    appState.extractedData = null;
+
+    try {
+        let rawText = '';
+
+        if (isOCRSupported(file)) {
+            // Images use the full performOCR flow (handles its own status + appState)
+            await performOCR(file);
+            return;
+        } else if (isPDF(file)) {
+            rawText = await extractFromPDF(file);
+        } else if (isDocx(file)) {
+            rawText = await extractFromDOCX(file);
+        } else if (isTextFile(file)) {
+            rawText = await extractFromText(file);
+        } else {
+            showError('Cannot extract text from this file type.');
+            return;
+        }
+
+        if (!rawText || !rawText.trim()) {
+            showOCRResult('No readable text found in this file.');
+            return;
+        }
+
+        const cleaned = cleanOCRText(rawText);
+        const structured = extractEntities(cleaned);
+
+        appState.extractedData = [{
+            fileName: file.name,
+            pageNumber: 1,
+            textContent: cleaned,
+            extractedFields: structured
+        }];
+
+        showOCRResult(cleaned);
+
+    } catch (err) {
+        console.error('Extraction error:', err);
+        hideOCRStatus();
+        showError('Failed to extract text from this file. Please try a different file.');
+    }
 }
 
 /**
@@ -960,12 +1063,6 @@ function resizeImageForOCR(file, maxSize = 1500) {
  * @param {File} imageFile - PNG / JPG / JPEG file to extract text from
  */
 async function performOCR(imageFile) {
-    if (!isOCRSupported(imageFile)) {
-        showError('OCR only supports PNG, JPG, and JPEG image files.');
-        return;
-    }
-
-    // Remove any leftover PDF notice before starting
     removePDFNotice();
 
     showOCRStatus('Preparing image...', imageFile.name);

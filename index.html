@@ -13,13 +13,15 @@
     <!-- Lucide Icons CDN -->
     <script src="https://cdn.jsdelivr.net/npm/lucide@latest"></script>
     
-    <!-- jsPDF CDN for PDF generation -->
+    <!-- PDF.js for PDF text extraction -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <!-- html2pdf + jsPDF for PDF export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-
-    <!-- Tesseract.js CDN for OCR (Module 2) -->
+    <!-- Tesseract.js for image OCR -->
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <!-- Mammoth.js for DOCX text extraction -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
     
     <!-- Custom CSS -->
     <link rel="stylesheet" href="style.css">
@@ -75,7 +77,7 @@
                             type="file" 
                             id="fileInput" 
                             multiple 
-                            accept=".pdf,.png,.jpg,.jpeg"
+                            accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp,.gif,.txt,.csv,.docx"
                             class="hidden-input"
                         >
                         
@@ -86,7 +88,7 @@
                         </button>
                         
                         <!-- File Type Info -->
-                        <p class="file-types">Supported: PDF, PNG, JPG, JPEG</p>
+                        <p class="file-types">Supported: PDF, PNG, JPG, JPEG, WEBP, BMP, GIF, TXT, CSV, DOCX</p>
                     </div>
                 </div>
                 
