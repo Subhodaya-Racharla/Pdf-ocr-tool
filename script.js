@@ -527,6 +527,31 @@ function getExportBaseName() {
 }
 
 /**
+ * Clean OCR output by removing garbage lines — lines that are mostly
+ * special characters or too short to be meaningful text.
+ * Tesseract misreads decorative graphics (images, badges, icons) as
+ * random symbols; this filters them out.
+ *
+ * @param {string} text - Raw OCR text
+ * @returns {string} Cleaned text
+ */
+function cleanOCRText(text) {
+    return text
+        .split('\n')
+        .filter(line => {
+            const trimmed = line.trim();
+            if (trimmed.length === 0) return false;
+            // Count real alphanumeric characters vs total characters
+            const alphaCount = (trimmed.match(/[a-zA-Z0-9]/g) || []).length;
+            // Keep line only if at least 40% of characters are alphanumeric
+            return alphaCount / trimmed.length >= 0.4;
+        })
+        .join('\n')
+        .replace(/\n{3,}/g, '\n\n') // collapse multiple blank lines
+        .trim();
+}
+
+/**
  * Export data to CSV format — extracted text only
  */
 function exportToCSV() {
@@ -563,8 +588,9 @@ function exportToPDF() {
 
     const text = appState.extractedData.map(item => item.textContent).join('\n\n');
     const element = document.createElement('div');
-    element.style.cssText = 'padding: 32px; font-family: Arial, sans-serif; font-size: 13px; color: #1e293b; line-height: 1.8;';
+    element.style.cssText = 'position:fixed;left:-9999px;top:0;padding:32px;width:700px;font-family:Arial,sans-serif;font-size:13px;color:#1e293b;line-height:1.8;background:#fff;';
     element.innerHTML = `<p style="white-space: pre-wrap;">${text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>`;
+    document.body.appendChild(element);
 
     const opt = {
         margin: 15,
@@ -574,7 +600,9 @@ function exportToPDF() {
         jsPDF: { orientation: 'portrait', unit: 'mm', format: 'a4' }
     };
 
-    html2pdf().set(opt).from(element).save();
+    html2pdf().set(opt).from(element).save().then(() => {
+        document.body.removeChild(element);
+    });
 }
 
 /**
@@ -667,8 +695,9 @@ function hideOCRStatus() {
  */
 function showOCRResult(text) {
     hideOCRStatus();
-    DOM.ocrTextarea.value = text || '';
-    DOM.ocrCharCount.textContent = `${(text || '').length.toLocaleString()} characters`;
+    const cleaned = cleanOCRText(text || '');
+    DOM.ocrTextarea.value = cleaned;
+    DOM.ocrCharCount.textContent = `${cleaned.length.toLocaleString()} characters`;
     DOM.ocrOutputCard.style.display = 'block';
     rerenderIcons();
 }
