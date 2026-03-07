@@ -1,31 +1,31 @@
 /* ============================================================
-   DocExtract — Dark Editorial Design
-   Palette: Charcoal bg · Warm white text · Electric lime accent
+   DocExtract — Light Professional Theme
+   Palette: White bg · Slate text · Indigo accent
    ============================================================ */
 
 :root {
     /* Core */
-    --bg:           #0c0c0c;
-    --surface:      #141414;
-    --surface-2:    #1c1c1c;
-    --border:       #252525;
-    --border-hover: #3a3a3a;
+    --bg:           #f8fafc;
+    --surface:      #ffffff;
+    --surface-2:    #f1f5f9;
+    --border:       #e2e8f0;
+    --border-hover: #cbd5e1;
 
     /* Text */
-    --text-primary:   #f0ede8;
-    --text-secondary: #5a5a5a;
-    --text-muted:     #333333;
+    --text-primary:   #0f172a;
+    --text-secondary: #64748b;
+    --text-muted:     #94a3b8;
 
-    /* Accent — electric lime */
-    --accent:       #c8f950;
-    --accent-dim:   rgba(200, 249, 80, 0.08);
-    --accent-glow:  rgba(200, 249, 80, 0.18);
+    /* Accent — indigo */
+    --accent:       #4f46e5;
+    --accent-dim:   rgba(79, 70, 229, 0.08);
+    --accent-glow:  rgba(79, 70, 229, 0.15);
 
     /* Status */
-    --success:      #4ade80;
-    --success-dim:  rgba(74, 222, 128, 0.08);
-    --error:        #f87171;
-    --error-dim:    rgba(248, 113, 113, 0.08);
+    --success:      #16a34a;
+    --success-dim:  rgba(22, 163, 74, 0.08);
+    --error:        #dc2626;
+    --error-dim:    rgba(220, 38, 38, 0.08);
 
     /* Type */
     --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -109,8 +109,8 @@ header {
     justify-content: center;
     width: 44px;
     height: 44px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
+    background: var(--accent-dim);
+    border: 1px solid rgba(79, 70, 229, 0.2);
     border-radius: var(--r-md);
     color: var(--accent);
     flex-shrink: 0;
@@ -161,6 +161,7 @@ header {
     border: 1px solid var(--border);
     border-radius: var(--r-xl);
     padding: 40px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.04);
     transition: border-color var(--t-base);
     animation: fadeUp 500ms ease 100ms both;
 }
@@ -169,7 +170,7 @@ header {
    Drop Zone
    ============================================================ */
 .drop-zone {
-    border: 1px dashed var(--border-hover);
+    border: 1.5px dashed var(--border-hover);
     border-radius: var(--r-lg);
     padding: 56px 32px;
     text-align: center;
@@ -220,8 +221,8 @@ header {
     justify-content: center;
     width: 72px;
     height: 72px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
+    background: var(--accent-dim);
+    border: 1px solid rgba(79, 70, 229, 0.2);
     border-radius: var(--r-lg);
     color: var(--accent);
     transition: all var(--t-slow);
@@ -230,7 +231,7 @@ header {
 
 .drop-zone:hover .upload-icon-wrapper {
     border-color: var(--accent);
-    box-shadow: 0 0 0 4px var(--accent-dim), 0 0 20px var(--accent-glow);
+    box-shadow: 0 0 0 4px var(--accent-dim), 0 4px 20px var(--accent-glow);
     transform: translateY(-4px);
 }
 
@@ -260,7 +261,7 @@ header {
     gap: 8px;
     padding: 10px 22px;
     background: var(--accent);
-    color: #0c0c0c;
+    color: #ffffff;
     border: none;
     border-radius: var(--r-sm);
     font-size: 0.875rem;
@@ -272,7 +273,7 @@ header {
 }
 
 .upload-btn:hover {
-    background: #d6ff5a;
+    background: #4338ca;
     transform: translateY(-1px);
     box-shadow: 0 4px 16px var(--accent-glow);
 }
@@ -348,7 +349,7 @@ header {
 
 .file-item:hover {
     border-color: var(--border-hover);
-    background: #202020;
+    background: #eef2f7;
 }
 
 .file-icon {
@@ -359,14 +360,14 @@ header {
     width: 38px;
     height: 38px;
     background: var(--accent-dim);
-    border: 1px solid rgba(200, 249, 80, 0.15);
+    border: 1px solid rgba(79, 70, 229, 0.15);
     border-radius: var(--r-sm);
     color: var(--accent);
     transition: all var(--t-fast);
 }
 
 .file-item:hover .file-icon {
-    background: rgba(200, 249, 80, 0.12);
+    background: rgba(79, 70, 229, 0.12);
 }
 
 .file-icon i,
@@ -433,7 +434,6 @@ header {
     background: var(--accent);
     border-radius: 2px;
     animation: progress 1.8s ease-in-out forwards;
-    box-shadow: 0 0 6px var(--accent-glow);
 }
 
 .file-remove {
@@ -506,11 +506,11 @@ header {
 
 .btn-primary {
     background: var(--accent);
-    color: #0c0c0c;
+    color: #ffffff;
 }
 
 .btn-primary:hover {
-    background: #d6ff5a;
+    background: #4338ca;
     transform: translateY(-1px);
     box-shadow: 0 4px 20px var(--accent-glow);
 }
@@ -524,7 +524,7 @@ header {
 }
 
 .btn-secondary:hover {
-    background: #222;
+    background: #e8edf4;
     color: var(--text-primary);
     border-color: var(--border-hover);
 }
@@ -550,6 +550,7 @@ header {
     border: 1px solid var(--border);
     border-radius: var(--r-xl);
     padding: 40px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.04);
     animation: fadeUp 400ms ease both;
 }
 
@@ -666,28 +667,28 @@ header {
     border-color: var(--success);
     color: var(--success);
     background: var(--success-dim);
-    box-shadow: 0 4px 16px rgba(74, 222, 128, 0.1);
+    box-shadow: 0 4px 16px rgba(22, 163, 74, 0.12);
 }
 
 .export-json:hover {
-    border-color: #fb923c;
-    color: #fb923c;
-    background: rgba(251, 146, 60, 0.06);
-    box-shadow: 0 4px 16px rgba(251, 146, 60, 0.1);
+    border-color: #ea580c;
+    color: #ea580c;
+    background: rgba(234, 88, 12, 0.06);
+    box-shadow: 0 4px 16px rgba(234, 88, 12, 0.1);
 }
 
 .export-txt:hover {
-    border-color: #38bdf8;
-    color: #38bdf8;
-    background: rgba(56, 189, 248, 0.06);
-    box-shadow: 0 4px 16px rgba(56, 189, 248, 0.1);
+    border-color: #0284c7;
+    color: #0284c7;
+    background: rgba(2, 132, 199, 0.06);
+    box-shadow: 0 4px 16px rgba(2, 132, 199, 0.1);
 }
 
 .export-pdf:hover {
     border-color: var(--error);
     color: var(--error);
     background: var(--error-dim);
-    box-shadow: 0 4px 16px rgba(248, 113, 113, 0.1);
+    box-shadow: 0 4px 16px rgba(220, 38, 38, 0.1);
 }
 
 /* ============================================================
@@ -707,13 +708,13 @@ header {
     gap: 14px;
     padding: 14px 20px;
     background: var(--surface);
-    border: 1px solid var(--error);
+    border: 1px solid rgba(220, 38, 38, 0.3);
     border-radius: var(--r-md);
     color: var(--error);
     font-size: 0.875rem;
     font-weight: 500;
     max-width: 400px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(248, 113, 113, 0.05);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
 .error-content i,
@@ -783,13 +784,13 @@ header {
    ============================================================ */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: var(--surface-2); border-radius: 6px; }
-::-webkit-scrollbar-thumb:hover { background: var(--border-hover); }
+::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
 /* ============================================================
    Selection & Focus
    ============================================================ */
-::selection { background: var(--accent-glow); color: var(--accent); }
+::selection { background: var(--accent-dim); color: var(--accent); }
 
 :focus-visible {
     outline: 2px solid var(--accent);
@@ -892,6 +893,7 @@ header {
     display: flex;
     align-items: center;
     gap: 20px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.04);
     animation: fadeUp 400ms ease both;
 }
 
@@ -899,7 +901,7 @@ header {
 .ocr-spinner {
     width: 30px;
     height: 30px;
-    border: 2.5px solid var(--border-hover);
+    border: 2.5px solid var(--border);
     border-top-color: var(--accent);
     border-radius: 50%;
     animation: spin 700ms linear infinite;
@@ -935,6 +937,7 @@ header {
     border: 1px solid var(--border);
     border-radius: var(--r-xl);
     padding: 32px 40px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.04);
     animation: fadeUp 400ms ease both;
 }
 
@@ -1040,8 +1043,8 @@ header {
     align-items: flex-start;
     gap: 12px;
     padding: 16px 20px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
+    background: var(--accent-dim);
+    border: 1px solid rgba(79, 70, 229, 0.2);
     border-left: 3px solid var(--accent);
     border-radius: var(--r-md);
     color: var(--text-secondary);

@@ -206,6 +206,12 @@ function handleFiles(fileList) {
     const pdfFiles   = Array.from(fileList).filter(f => isPDF(f) && isFileTypeAllowed(f) && isFileSizeAllowed(f));
 
     if (imageFiles.length > 0) {
+        // Clear previous OCR output before starting new extraction
+        DOM.ocrOutputCard.style.display = 'none';
+        DOM.ocrTextarea.value = '';
+        DOM.ocrCharCount.textContent = '0 characters';
+        removePDFNotice();
+        appState.extractedData = null;
         // Run OCR on the most recently added image (last in list)
         performOCR(imageFiles[imageFiles.length - 1]);
     } else if (pdfFiles.length > 0) {
@@ -236,9 +242,15 @@ function removeFile(fileId) {
  */
 function clearAllFiles() {
     appState.files = [];
+    appState.extractedData = null;
     updateFilesList();
     updateUIVisibility();
     hideResults();
+    DOM.ocrOutputCard.style.display = 'none';
+    DOM.ocrStatusCard.style.display = 'none';
+    DOM.ocrTextarea.value = '';
+    DOM.ocrCharCount.textContent = '0 characters';
+    removePDFNotice();
 }
 
 // ============================================================================
