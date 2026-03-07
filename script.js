@@ -558,55 +558,104 @@ function cleanOCRText(text) {
 }
 
 /**
- * Extract key-value pairs from cleaned OCR text.
- * Detects patterns like "Label: Value", standalone phone numbers,
- * and standalone numeric values. Works dynamically for any document type.
+ * Smart entity extractor — detects important information patterns from OCR text
+ * without relying on hardcoded field names.
+ *
+ * Detection layers:
+ *   1. Regex entity detection (phone, email, date, amount, URL, pincode)
+ *   2. Name / address from labelled lines (heuristic)
+ *   3. Explicit "Label: Value" pairs from remaining lines
+ *   4. Fallback: plain numbered lines if nothing else matched
  *
  * @param {string} cleanText - Cleaned OCR text
- * @returns {Object} Key-value pairs e.g. { "Name": "Ravi Kumar", "Phone": "9876543210" }
+ * @returns {Object} Structured key-value object
  */
-function extractKeyValuePairs(cleanText) {
-    const pairs = {};
-    const lines = cleanText.split('\n');
+function extractEntities(cleanText) {
+    const entities = {};
+    const lines = cleanText.split('\n').map(l => l.trim()).filter(Boolean);
 
-    // Matches: "Label: Value" or "Label - Value" or "Label – Value"
+    // ── 1. PHONE ──────────────────────────────────────────────────────────────
+    // Matches 10-digit Indian, +91 prefix, international (xxx-xxx-xxxx), or 7+ digit standalone
+    const phoneMatches = cleanText.match(
+        /\b(\+?91[\s\-]?)?[6-9]\d{9}\b|\b\+?1?[\s\-]?\(?\d{3}\)?[\s\-]?\d{3}[\s\-]?\d{4}\b|\b\d{7,8}\b/g
+    );
+    if (phoneMatches) {
+        const unique = [...new Set(phoneMatches.map(p => p.replace(/[\s\-]/g, '')))];
+        entities['Phone'] = unique.join(' / ');
+    }
+
+    // ── 2. EMAIL ──────────────────────────────────────────────────────────────
+    const emailMatches = cleanText.match(/[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}/g);
+    if (emailMatches) {
+        entities['Email'] = [...new Set(emailMatches)].join(', ');
+    }
+
+    // ── 3. DATE ───────────────────────────────────────────────────────────────
+    // DD/MM/YYYY, DD-MM-YYYY, YYYY-MM-DD, "Jan 12 2024", "12 January 2024"
+    const dateMatches = cleanText.match(
+        /\b\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}\b|\b\d{4}[\/\-]\d{2}[\/\-]\d{2}\b|\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2},?\s+\d{4}\b|\b\d{1,2}\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{4}\b/gi
+    );
+    if (dateMatches) {
+        entities['Date'] = [...new Set(dateMatches)].join(', ');
+    }
+
+    // ── 4. AMOUNT / MONEY ─────────────────────────────────────────────────────
+    const amountMatches = cleanText.match(
+        /[$₹£€¥]\s?\d[\d,]*(?:\.\d{1,2})?|\b\d[\d,]*(?:\.\d{1,2})?\s?(?:USD|INR|Rs\.?|Rupees?)\b/gi
+    );
+    if (amountMatches) {
+        entities['Amount'] = [...new Set(amountMatches)].join(', ');
+    }
+
+    // ── 5. PIN / ZIP CODE ─────────────────────────────────────────────────────
+    const pinMatch = cleanText.match(/\b[1-9]\d{5}\b|\b\d{5}(?:[-\s]\d{4})?\b/);
+    if (pinMatch) {
+        entities['PIN / ZIP'] = pinMatch[0];
+    }
+
+    // ── 6. WEBSITE / URL ──────────────────────────────────────────────────────
+    const urlMatch = cleanText.match(/\b(?:https?:\/\/|www\.)[^\s,)]+/gi);
+    if (urlMatch) {
+        entities['Website'] = urlMatch[0];
+    }
+
+    // ── 7. NAME (label-based + title prefix) ──────────────────────────────────
+    const nameFromLabel = cleanText.match(/(?:patient\s+)?name\s*[:\-]\s*([A-Za-z][A-Za-z\s.]{2,40})/i);
+    const nameFromTitle = cleanText.match(/\b(?:Mr|Mrs|Ms|Dr|Prof)\.?\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,3})/);
+    if (nameFromLabel) entities['Name'] = nameFromLabel[1].trim();
+    else if (nameFromTitle) entities['Name'] = nameFromTitle[0].trim();
+
+    // ── 8. ADDRESS (label-based) ───────────────────────────────────────────────
+    const addrFromLabel = cleanText.match(/(?:address|addr|location)\s*[:\-]\s*([^\n]+(?:\n[^\n]+){0,2})/i);
+    if (addrFromLabel) {
+        entities['Address'] = addrFromLabel[1].replace(/\n/g, ', ').trim();
+    }
+
+    // ── 9. REMAINING LABEL: VALUE PAIRS ───────────────────────────────────────
     const kvRegex = /^([A-Za-z][A-Za-z\s\/()]{1,35})[:\-–]\s*(.+)$/;
-
-    // Standalone phone number (7–15 digits, may have spaces/dashes)
-    const phoneRegex = /^[\d\s\-()+]{7,18}$/ ;
+    const coveredKeys = ['phone','mobile','contact','email','mail','date','dob','birth',
+                         'name','address','addr','amount','total','price','pin','zip'];
 
     lines.forEach(line => {
-        const trimmed = line.trim();
-        if (!trimmed) return;
-
-        // Key-value pattern
-        const kvMatch = trimmed.match(kvRegex);
-        if (kvMatch) {
-            const key = kvMatch[1].trim();
-            const value = kvMatch[2].trim();
-            if (key && value) {
-                pairs[key] = value;
-                return;
-            }
-        }
-
-        // Standalone phone number
-        if (phoneRegex.test(trimmed) && trimmed.replace(/\D/g, '').length >= 7) {
-            if (!pairs['Phone']) {
-                pairs['Phone'] = trimmed.replace(/\s+/g, '');
-            }
-            return;
+        const kvMatch = line.match(kvRegex);
+        if (!kvMatch) return;
+        const key = kvMatch[1].trim();
+        const value = kvMatch[2].trim();
+        const lower = key.toLowerCase().replace(/\s/g, '');
+        const alreadyCovered = coveredKeys.some(k => lower.includes(k));
+        if (!alreadyCovered && !entities[key]) {
+            entities[key] = value;
         }
     });
 
-    // If no key-value pairs detected, treat all lines as plain content
-    if (Object.keys(pairs).length === 0) {
+    // ── 10. FALLBACK: plain lines ──────────────────────────────────────────────
+    if (Object.keys(entities).length === 0) {
         lines.forEach((line, i) => {
-            if (line.trim()) pairs[`Line ${i + 1}`] = line.trim();
+            if (line) entities[`Line ${i + 1}`] = line;
         });
     }
 
-    return pairs;
+    return entities;
 }
 
 /**
@@ -953,7 +1002,7 @@ async function performOCR(imageFile) {
             showOCRResult('No readable text found in this image.\n\nThe image may be a photo without text, or the text quality may be too low for OCR to process.');
         } else {
             const cleaned = cleanOCRText(extracted);
-            const structured = extractKeyValuePairs(cleaned);
+            const structured = extractEntities(cleaned);
 
             appState.extractedData = [{
                 fileName: imageFile.name,
