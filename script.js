@@ -515,111 +515,65 @@ function downloadFile(content, fileName, mimeType) {
 }
 
 /**
- * Export data to CSV format
+ * Get the base filename for exports from the uploaded file name.
+ * e.g. "photo.jpg" → "photo(extracted)"
+ */
+function getExportBaseName() {
+    if (appState.extractedData && appState.extractedData[0]) {
+        const name = appState.extractedData[0].fileName;
+        return name.replace(/\.[^/.]+$/, '') + '(extracted)';
+    }
+    return 'extracted';
+}
+
+/**
+ * Export data to CSV format — extracted text only
  */
 function exportToCSV() {
     if (!appState.extractedData) return;
-    
-    const csv = convertToCSV(appState.extractedData);
-    const timestamp = new Date().toISOString().slice(0, 10);
-    downloadFile(csv, `extracted-data-${timestamp}.csv`, 'text/csv');
+    const text = appState.extractedData.map(item => item.textContent).join('\n\n');
+    const csv = `"text"\n"${text.replace(/"/g, '""')}"`;
+    downloadFile(csv, `${getExportBaseName()}.csv`, 'text/csv');
 }
 
 /**
- * Export data to JSON format
+ * Export data to JSON format — extracted text only
  */
 function exportToJSON() {
     if (!appState.extractedData) return;
-    
-    const json = JSON.stringify(appState.extractedData, null, 2);
-    const timestamp = new Date().toISOString().slice(0, 10);
-    downloadFile(json, `extracted-data-${timestamp}.json`, 'application/json');
+    const text = appState.extractedData.map(item => item.textContent).join('\n\n');
+    const json = JSON.stringify({ text }, null, 2);
+    downloadFile(json, `${getExportBaseName()}.json`, 'application/json');
 }
 
 /**
- * Export data to TXT format
+ * Export data to TXT format — extracted text only
  */
 function exportToTXT() {
     if (!appState.extractedData) return;
-    
-    let txt = '='.repeat(70) + '\n';
-    txt += 'OCR DATA EXTRACTION REPORT\n';
-    txt += '='.repeat(70) + '\n\n';
-    txt += `Generated: ${new Date().toLocaleString()}\n`;
-    txt += `Total Documents: ${appState.extractedData.length}\n\n`;
-    
-    appState.extractedData.forEach((item, index) => {
-        txt += '-'.repeat(70) + '\n';
-        txt += `Document ${index + 1}: ${item.fileName}\n`;
-        txt += `Page: ${item.pageNumber}\n`;
-        txt += `Confidence: ${item.confidence}%\n`;
-        txt += '-'.repeat(70) + '\n\n';
-        
-        txt += 'EXTRACTED FIELDS:\n';
-        Object.entries(item.extractedFields).forEach(([field, value]) => {
-            txt += `  ${field}: ${value}\n`;
-        });
-        
-        txt += '\nRAW TEXT:\n';
-        txt += item.textContent + '\n\n';
-    });
-    
-    txt += '='.repeat(70) + '\n';
-    txt += 'End of Report\n';
-    txt += '='.repeat(70) + '\n';
-    
-    const timestamp = new Date().toISOString().slice(0, 10);
-    downloadFile(txt, `extracted-data-${timestamp}.txt`, 'text/plain');
+    const text = appState.extractedData.map(item => item.textContent).join('\n\n');
+    downloadFile(text, `${getExportBaseName()}.txt`, 'text/plain');
 }
 
 /**
- * Export data to PDF format
+ * Export data to PDF format — extracted text only
  */
 function exportToPDF() {
     if (!appState.extractedData) return;
-    
+
+    const text = appState.extractedData.map(item => item.textContent).join('\n\n');
     const element = document.createElement('div');
-    element.style.padding = '20px';
-    element.style.fontFamily = 'Arial, sans-serif';
-    element.style.fontSize = '12px';
-    element.style.color = '#333';
-    
-    let html = '<h1 style="text-align: center; color: #4f46e5; margin-bottom: 20px;">OCR Data Extraction Report</h1>';
-    html += `<p style="text-align: center; color: #666; margin-bottom: 30px;">Generated: ${new Date().toLocaleString()}</p>`;
-    html += `<hr style="border: 1px solid #ddd; margin: 30px 0;">`;
-    
-    appState.extractedData.forEach((item, index) => {
-        html += `<div style="page-break-inside: avoid; margin-bottom: 30px;">`;
-        html += `<h2 style="color: #4f46e5; font-size: 16px; margin-bottom: 10px;">Document ${index + 1}: ${item.fileName}</h2>`;
-        html += `<p><strong>Page:</strong> ${item.pageNumber}</p>`;
-        html += `<p><strong>Confidence:</strong> ${item.confidence}%</p>`;
-        html += `<h3 style="color: #333; font-size: 14px; margin-top: 15px; margin-bottom: 10px;">Extracted Fields:</h3>`;
-        html += '<table style="width: 100%; border-collapse: collapse; margin-bottom: 15px;">';
-        
-        Object.entries(item.extractedFields).forEach(([field, value]) => {
-            html += `<tr style="border-bottom: 1px solid #eee;">`;
-            html += `<td style="padding: 8px; background-color: #f5f3ff; color: #4f46e5; font-weight: bold; width: 30%;">${field}</td>`;
-            html += `<td style="padding: 8px;">${value}</td>`;
-            html += `</tr>`;
-        });
-        
-        html += '</table>';
-        html += `<h3 style="color: #333; font-size: 14px; margin-top: 15px; margin-bottom: 10px;">Raw Text:</h3>`;
-        html += `<p style="background-color: #f9f9f9; padding: 10px; border-left: 3px solid #4f46e5; line-height: 1.6; white-space: pre-wrap;">${item.textContent}</p>`;
-        html += `<hr style="border: 1px solid #ddd; margin: 30px 0;">`;
-        html += '</div>';
-    });
-    
-    element.innerHTML = html;
-    
+    element.style.cssText = 'padding: 32px; font-family: Arial, sans-serif; font-size: 13px; color: #1e293b; line-height: 1.8;';
+    element.innerHTML = `<p style="white-space: pre-wrap;">${text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>`;
+
     const opt = {
-        margin: 10,
-        filename: `extracted-data-${new Date().toISOString().slice(0, 10)}.pdf`,
+        margin: 15,
+        filename: `${getExportBaseName()}.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 2 },
         jsPDF: { orientation: 'portrait', unit: 'mm', format: 'a4' }
     };
-    
+
     html2pdf().set(opt).from(element).save();
 }
 
